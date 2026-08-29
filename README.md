@@ -1,0 +1,95 @@
+# Ophiuchus 🎩 — Majordome IA via Telegram Secretary Mode
+
+Assistant IA de @baek_siyun basé sur le **Secretary Mode** de Telegram
+(Bot API ≥ 9.0, généralisé à tous les comptes — Premium ou non — depuis
+Bot API 10.0, mai 2026) et l'API **Groq**.
+
+Quand tu connectes ton compte Telegram à ce bot (Paramètres >
+**Automatisation des échanges**), il devient ton secrétaire virtuel : il
+reçoit tes messages privés, génère une réponse via Groq, et répond **en
+ton nom** (pas comme un message venant du bot).
+
+**Aucun compte Telegram Premium n'est nécessaire** — c'est la nouveauté
+introduite par Telegram en 2026 : *"Allowed Secretary Bots to manage
+accounts of users without a Telegram Premium subscription."*
+
+---
+
+## 1. Activer "Secretary Mode" dans @BotFather
+
+1. Ouvre [@BotFather](https://t.me/BotFather)
+2. `/mybots` → sélectionne ton bot
+3. **Bot Settings → Secretary Mode**
+4. Active la fonctionnalité
+
+## 2. Connecter ton compte au bot
+
+1. Sur ton téléphone : **Paramètres → Automatisation des échanges**
+2. Renseigne le nom d'utilisateur de ton bot
+3. Choisis les **échanges auxquels le bot a accès** :
+   - *Tous les échanges privés, sauf...* (avec une liste d'exclusions)
+   - *Uniquement les échanges sélectionnées*
+4. Valide
+
+Le bot reçoit alors un update `business_connection` avec un
+`connection_id`, et un objet `rights` précisant les permissions accordées
+(notamment `can_reply` — répondre en ton nom).
+
+## 3. Installation
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Remplis `.env` :
+- `BOT_TOKEN` : le token donné par @BotFather
+- `GROQ_API_KEY` : ta clé sur [console.groq.com](https://console.groq.com)
+- `OWNER_ID` : déjà pré-rempli avec ton ID (1877208776)
+
+## 4. Lancer le bot
+
+```bash
+python bot.py
+```
+
+## 5. Tester
+
+1. Envoie `/start` au bot en DM (toi, le propriétaire) → il t'accueille.
+2. Connecte ton compte au bot (étape 2 ci-dessus).
+3. Envoie `/status` → tu dois voir la connexion active et le droit de
+   répondre accordé (`can_reply`).
+4. Demande à quelqu'un de t'écrire un message privé — Ophiuchus doit
+   répondre automatiquement à ta place.
+
+---
+
+## Commandes disponibles (réservées à ton compte)
+
+| Commande | Effet |
+|---|---|
+| `/status` | État de la connexion, droits accordés, modes, config actuelle |
+| `/ai_on` / `/ai_off` | Active/désactive l'IA |
+| `/automode` / `/manualmode` | Mode automatique ou manuel |
+| `/setprompt <texte>` | Change le prompt système d'Ophiuchus |
+| `/setdelay <secondes>` | Délai avant l'envoi de la réponse |
+| `/setmodel <modèle>` | Change le modèle Groq utilisé |
+| `/setmaxcontext <n>` | Nombre de messages conservés en contexte |
+| `/takeover <chat_id>` | Met en pause les réponses auto pour une conversation précise |
+| `/release <chat_id>` | Rend la main à Ophiuchus pour cette conversation |
+
+## Notes techniques
+
+- **business_connection_id** : chaque update (`business_message`,
+  `edited_business_message`, `business_connection`) porte cet identifiant,
+  repassé à `bot.send_message(..., business_connection_id=...)` pour
+  répondre au nom du compte connecté.
+- **rights.can_reply** : le champ moderne (remplace l'ancien `can_reply`
+  déprécié en Bot API 9.0) indiquant si le bot peut répondre. Le bot
+  vérifie ce droit avant chaque tentative de réponse.
+- **Rate limits Groq** : gérés avec backoff exponentiel (3 tentatives) sur
+  les erreurs 429 ; en cas d'échec définitif, Ophiuchus ne répond pas plutôt
+  que d'envoyer un message d'erreur.
+- **Logs** : aucun contenu de token/clé API n'est loggé.
+- **Persistance** : SQLite (`ophiuchus.db`), une ligne par connexion,
+  historique limité par `max_context` messages par conversation.
