@@ -104,6 +104,22 @@ l'acceptation de la requête par Telegram. Les Telegram Stars reçues lors
 d'un envoi privé sont créditées au solde du bot selon les règles de
 Telegram, pas automatiquement au solde Stars du compte Business.
 
+## Gestion du profil Telegram Business
+
+Chaque utilisateur qui connecte son propre compte peut gérer uniquement ce profil :
+
+1. `/setphoto` puis envoie une photo au bot pour remplacer la photo de profil.
+2. `/removephoto` pour demander la suppression de la photo principale.
+3. `/getphoto` pour récupérer et recevoir la photo de profil la plus récente accessible.
+4. `/setbio <texte>` pour modifier la bio (maximum 140 caractères). Utilise `/setbio` sans texte pour l'effacer.
+5. `/cancelphoto` pour annuler une modification de photo en attente.
+
+Pour modifier la photo, accorde à Ophiuchus le droit Business **Modifier la photo de profil** (`can_edit_profile_photo`). Pour la bio, accorde **Modifier la bio** (`can_edit_bio`). La récupération utilise `getUserProfilePhotos`; Telegram peut ne pas rendre une photo accessible dans certains cas. La Bot API ne fournit pas de méthode permettant de lire directement la bio actuelle.
+
+Les commandes retrouvent la connexion via l'identifiant Telegram du propriétaire : elles ne permettent pas de modifier le profil d'un autre utilisateur. La photo envoyée après `/setphoto` est temporairement conservée en mémoire pendant l'opération ; après un redémarrage, il faut relancer la commande.
+
+---
+ 
 ## Notes techniques
 
 - **business_connection_id** : chaque update (`business_message`,
