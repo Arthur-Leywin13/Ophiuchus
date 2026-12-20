@@ -135,3 +135,10 @@ Les commandes retrouvent la connexion via l'identifiant Telegram du propriétair
 - **Logs** : aucun contenu de token/clé API n'est loggé.
 - **Persistance** : SQLite (`ophiuchus.db`), une ligne par connexion,
   historique limité par `max_context` messages par conversation.
+
+
+## Remboursements Telegram Stars
+
+La commande `/refund <user_id> <telegram_payment_charge_id>` appelle la méthode officielle Telegram `refundStarPayment`. Elle est réservée au propriétaire du bot (variable `OWNER_ID`). Les deux valeurs sont obligatoires : l'ID Telegram de l'acheteur et l'identifiant exact de la transaction. Le remboursement ne peut pas être déclenché avec le seul ID de l'acheteur. Il ne faut annoncer un remboursement qu'après confirmation positive de Telegram. Une transaction déjà remboursée ou un identifiant incorrect sera refusé par l'API.
+
+Pour les achats de médias payants, l'update `purchased_paid_media` fournit l'acheteur et le payload, mais pas à lui seul le `telegram_payment_charge_id`. Utilise d’abord `/startransactions` pour lister les 100 dernières transactions et retrouver l’ID de l’acheteur et le charge ID correspondant, puis utilise la commande de remboursement. Les Stars remboursées retournent à l'acheteur selon le mécanisme de Telegram.
