@@ -61,7 +61,7 @@ def main():
     app.add_handler(CommandHandler("setbio", profile.setbio_command))
 
     # Capture de la photo envoyée après /setphoto, en DM direct avec le bot.
-    app.add_handler(MessageHandler(filters.PHOTO & filters.ChatType.PRIVATE, profile.receive_profile_photo))
+    app.add_handler(MessageHandler(filters.PHOTO & filters.ChatType.PRIVATE, profile.receive_profile_photo), group=-1)
 
     # Capture du sticker envoyé juste après /setsticker, en DM direct avec le bot.
     app.add_handler(MessageHandler(filters.Sticker.ALL & filters.ChatType.PRIVATE, commands.capture_sticker))
