@@ -61,11 +61,11 @@ async def receive_paid_media(update: Update, context: ContextTypes.DEFAULT_TYPE)
     if message.photo:
         state["media"] = InputPaidMediaPhoto(media=message.photo[-1].file_id)
         state["step"] = "recipient"
-        await message.reply_text("Photo reçue. Envoie maintenant l'identifiant numérique ou le ID numérique Telegram du destinataire.")
+        await message.reply_text("Photo reçue. Envoie maintenant l'ID numérique Telegram du destinataire.")
     elif message.video:
         state["media"] = InputPaidMediaVideo(media=message.video.file_id)
         state["step"] = "recipient"
-        await message.reply_text("Vidéo reçue. Envoie maintenant l'identifiant numérique ou le ID numérique Telegram du destinataire.")
+        await message.reply_text("Vidéo reçue. Envoie maintenant l'ID numérique Telegram du destinataire.")
     else:
         await message.reply_text("Format non pris en charge. Envoie une photo ou une vidéo, ou utilise /paidmedia_cancel.")
 
