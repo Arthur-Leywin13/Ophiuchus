@@ -61,11 +61,11 @@ async def receive_paid_media(update: Update, context: ContextTypes.DEFAULT_TYPE)
     if message.photo:
         state["media"] = InputPaidMediaPhoto(media=message.photo[-1].file_id)
         state["step"] = "recipient"
-        await message.reply_text("Photo reçue. Envoie maintenant l'identifiant numérique ou le @username du destinataire.")
+        await message.reply_text("Photo reçue. Envoie maintenant l'identifiant numérique ou le ID numérique Telegram du destinataire.")
     elif message.video:
         state["media"] = InputPaidMediaVideo(media=message.video.file_id)
         state["step"] = "recipient"
-        await message.reply_text("Vidéo reçue. Envoie maintenant l'identifiant numérique ou le @username du destinataire.")
+        await message.reply_text("Vidéo reçue. Envoie maintenant l'identifiant numérique ou le ID numérique Telegram du destinataire.")
     else:
         await message.reply_text("Format non pris en charge. Envoie une photo ou une vidéo, ou utilise /paidmedia_cancel.")
 
@@ -80,16 +80,10 @@ async def receive_paid_media_text(update: Update, context: ContextTypes.DEFAULT_
     value = (message.text or "").strip()
 
     if state.get("step") == "recipient":
-        if not value or value.startswith("/"):
-            await message.reply_text("Envoie un identifiant numérique ou un @username valide.")
+        if not value or value.startswith("/") or not value.lstrip("-").isdigit():
+            await message.reply_text("Format invalide. Utilise uniquement l'ID numérique Telegram.")
             return
-        if value.lstrip("-").isdigit():
-            state["recipient"] = int(value)
-        elif value.startswith("@") and len(value) > 1:
-            state["recipient"] = value
-        else:
-            await message.reply_text("Format invalide. Utilise un ID numérique ou un @username.")
-            return
+        state["recipient"] = int(value)
         state["step"] = "price"
         await message.reply_text(f"Destinataire enregistré : {value}\nIndique le prix en Telegram Stars (de 1 à {MAX_STARS}).")
         return
