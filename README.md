@@ -86,7 +86,7 @@ du compte Business connecté, grâce à la méthode Telegram Bot API
 
 1. Envoie `/paidmedia` au bot en conversation privée.
 2. Envoie une photo ou une vidéo au bot.
-3. Indique l'ID numérique ou le `@username` du destinataire.
+3. Indique l'ID numérique Telegram du destinataire.
 4. Indique le prix en Telegram Stars (1 à 25 000).
 
 Le bot envoie ensuite le média dans la conversation privée via la
