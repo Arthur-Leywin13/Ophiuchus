@@ -51,7 +51,7 @@ def main():
 
     # --- Envoi de médias payants via Telegram Business ---
     app.add_handler(CommandHandler("paidmedia", paid_media.start_paid_media))
-    app.add_handler(CommandHandler("paidmedia_cancel", paid_media.cancel_paid_media))
+    app.add_handler(CommandHandler("paidmedia_cancel", paid_media.cancel_paid_media))\n    app.add_handler(CommandHandler("refund", commands.refund_command))
 
     # --- Gestion du profil du compte Telegram Business de chaque utilisateur ---
     app.add_handler(CommandHandler("setphoto", profile.setphoto_command))
