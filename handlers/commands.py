@@ -246,3 +246,50 @@ async def release_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     chat_id = context.args[0]
     database.resume_chat(conn["connection_id"], chat_id)
     await update.message.reply_text(f"🎩 Ophiuchus reprend la main sur {chat_id}.")
+
+
+async def refund_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    """Rembourse un paiement Stars, uniquement sur demande du propriétaire du bot."""
+    user = update.effective_user
+    message = update.effective_message
+    if not user or not message:
+        return
+    if user.id != config.OWNER_ID:
+        await message.reply_text("⛔ Cette commande est réservée au propriétaire du bot.")
+        return
+    if len(context.args) != 2:
+        await message.reply_text(
+            "Usage : /refund <user_id> <telegram_payment_charge_id>\\n\\n"
+            "Exemple : /refund 123456789 AbCdEf...\\n"
+            "L'identifiant de transaction doit provenir de l'achat Stars concerné."
+        )
+        return
+    try:
+        buyer_id = int(context.args[0])
+        if buyer_id <= 0:
+            raise ValueError
+    except ValueError:
+        await message.reply_text("❌ L'identifiant de l'acheteur doit être un ID Telegram numérique valide.")
+        return
+    charge_id = context.args[1].strip()
+    if not charge_id or len(charge_id) > 256:
+        await message.reply_text("❌ Identifiant de transaction invalide.")
+        return
+    try:
+        refunded = await context.bot.refund_star_payment(
+            user_id=buyer_id,
+            telegram_payment_charge_id=charge_id,
+        )
+        if refunded:
+            await message.reply_text(
+                f"✅ Remboursement confirmé par Telegram pour l'utilisateur {buyer_id}. "
+                "Les Stars sont retournées à l'acheteur."
+            )
+        else:
+            await message.reply_text("⚠️ Telegram n'a pas confirmé le remboursement. Vérifie la transaction.")
+    except Exception as exc:
+        logger.exception("Échec du remboursement Stars demandé par owner_id=%s", user.id)
+        await message.reply_text(
+            "❌ Telegram a refusé le remboursement. Vérifie l'ID de l'acheteur, "
+            "l'identifiant de transaction et que le paiement n'a pas déjà été remboursé."
+        )
