@@ -78,6 +78,32 @@ python bot.py
 | `/takeover <chat_id>` | Met en pause les réponses auto pour une conversation précise |
 | `/release <chat_id>` | Rend la main à Ophiuchus pour cette conversation |
 
+## Médias payants dans les DM
+
+Ophiuchus peut préparer puis envoyer une photo ou une vidéo payante au nom
+du compte Business connecté, grâce à la méthode Telegram Bot API
+`sendPaidMedia`.
+
+1. Envoie `/paidmedia` au bot en conversation privée.
+2. Envoie une photo ou une vidéo au bot.
+3. Indique l'ID numérique Telegram du destinataire.
+4. Indique le prix en Telegram Stars (1 à 25 000).
+
+Le bot envoie ensuite le média dans la conversation privée via la
+`business_connection_id` de ton compte. Utilise `/paidmedia_cancel` pour
+annuler la préparation.
+
+**Important :** le média source doit être envoyé au bot avant la vente.
+Un média déjà envoyé gratuitement dans un DM ne peut pas être transformé
+rétroactivement en média payant. Cette première version gère une photo ou
+une vidéo par envoi, pas les albums. La préparation en cours est conservée
+en mémoire uniquement et sera perdue si le bot redémarre.
+
+L'envoi dépend des droits accordés à la Business Connection et de
+l'acceptation de la requête par Telegram. Les Telegram Stars reçues lors
+d'un envoi privé sont créditées au solde du bot selon les règles de
+Telegram, pas automatiquement au solde Stars du compte Business.
+
 ## Notes techniques
 
 - **business_connection_id** : chaque update (`business_message`,

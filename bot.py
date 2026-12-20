@@ -13,6 +13,7 @@ from telegram.ext import (
 import config
 import database
 from handlers import commands, messages
+import paid_media
 
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
@@ -47,9 +48,22 @@ def main():
     app.add_handler(CommandHandler("takeover", commands.takeover_command))
     app.add_handler(CommandHandler("release", commands.release_command))
 
-    # Capture du sticker envoyé juste après /setsticker, en DM direct avec le bot
-    # (pas via Secretary Mode — c'est une conversation normale avec le bot lui-même).
+    # --- Envoi de médias payants via Telegram Business ---
+    app.add_handler(CommandHandler("paidmedia", paid_media.start_paid_media))
+    app.add_handler(CommandHandler("paidmedia_cancel", paid_media.cancel_paid_media))
+
+    # Capture du sticker envoyé juste après /setsticker, en DM direct avec le bot.
     app.add_handler(MessageHandler(filters.Sticker.ALL & filters.ChatType.PRIVATE, commands.capture_sticker))
+
+    # Le média source et les étapes destinataire/prix sont reçus en DM direct avec le bot.
+    app.add_handler(MessageHandler(
+        (filters.PHOTO | filters.VIDEO) & filters.ChatType.PRIVATE,
+        paid_media.receive_paid_media,
+    ))
+    app.add_handler(MessageHandler(
+        filters.TEXT & ~filters.COMMAND & filters.ChatType.PRIVATE,
+        paid_media.receive_paid_media_text,
+    ))
 
     # --- Updates Secretary Mode (ex-Telegram Business) ---
     app.add_handler(BusinessConnectionHandler(messages.handle_business_connection))
