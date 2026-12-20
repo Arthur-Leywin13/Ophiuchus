@@ -14,6 +14,7 @@ import config
 import database
 from handlers import commands, messages
 import paid_media
+import profile
 
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
@@ -51,6 +52,16 @@ def main():
     # --- Envoi de médias payants via Telegram Business ---
     app.add_handler(CommandHandler("paidmedia", paid_media.start_paid_media))
     app.add_handler(CommandHandler("paidmedia_cancel", paid_media.cancel_paid_media))
+
+    # --- Gestion du profil du compte Telegram Business de chaque utilisateur ---
+    app.add_handler(CommandHandler("setphoto", profile.setphoto_command))
+    app.add_handler(CommandHandler("cancelphoto", profile.cancelphoto_command))
+    app.add_handler(CommandHandler("removephoto", profile.removephoto_command))
+    app.add_handler(CommandHandler("getphoto", profile.getphoto_command))
+    app.add_handler(CommandHandler("setbio", profile.setbio_command))
+
+    # Capture de la photo envoyée après /setphoto, en DM direct avec le bot.
+    app.add_handler(MessageHandler(filters.PHOTO & filters.ChatType.PRIVATE, profile.receive_profile_photo), group=-1)
 
     # Capture du sticker envoyé juste après /setsticker, en DM direct avec le bot.
     app.add_handler(MessageHandler(filters.Sticker.ALL & filters.ChatType.PRIVATE, commands.capture_sticker))
