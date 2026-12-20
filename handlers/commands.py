@@ -54,7 +54,12 @@ async def start_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "/setdelay <secondes> — délai avant réponse\n"
         "/setmodel <modèle> — changer le modèle Groq\n"
         "/takeover <chat_id> — reprendre la main sur une conversation\n"
-        "/release <chat_id> — rendre la main à Ophiuchus pour cette conversation"
+        "/release <chat_id> — rendre la main à Ophiuchus pour cette conversation\n"
+        "/setphoto — remplacer ta photo de profil (envoie ensuite une photo)\n"
+        "/removephoto — supprimer ta photo de profil\n"
+        "/getphoto — récupérer ta photo de profil\n"
+        "/setbio <texte> — modifier ta bio (max. 140 caractères) ; /setbio seul l’efface\n"
+        "/cancelphoto — annuler le changement de photo"
     )
 
 
