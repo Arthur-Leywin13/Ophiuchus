@@ -259,7 +259,7 @@ async def refund_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         return
     if len(context.args) != 2:
         await message.reply_text(
-            "Usage : /refund <user_id> <telegram_payment_charge_id>\\n\\n"
+            "Usage : /refund <user_id> <telegram_payment_charge_id>\n\n"
             "Exemple : /refund 123456789 AbCdEf...\\n"
             "L'identifiant de transaction doit provenir de l'achat Stars concerné."
         )
